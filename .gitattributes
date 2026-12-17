@@ -1,0 +1,2 @@
+# Vendored upstream sources stay byte-identical: no whitespace rules.
+src/third_party/** -whitespace
