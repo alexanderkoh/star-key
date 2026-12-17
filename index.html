@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Star Key</title>
+<meta name="description" content="A research ROM that signs a Stellar payment on a Game Boy Color. Play it in the page, or download it.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sun:light-dark(#ffc931,#151516);--on-sun:light-dark(#1c1826,#f4f1ea);
+--bg:light-dark(#ffffff,#1e1e20);--ink:light-dark(#1c1826,#f4f1ea);--soft:light-dark(#57536a,#b5b2bd);
+--btn:light-dark(#1c1826,#ffc931);--on-btn:light-dark(#ffffff,#1c1826);
+--teal:light-dark(#0b6a71,#0f3f44);--line:light-dark(#1c1826,#55525f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(48px,6vw,88px) max(5vw,16px)}
+.in{max-width:1160px;margin-inline:auto}
+h1,h2,h3,.big{font-family:"Jersey 10",Rubik,sans-serif;font-weight:400;line-height:1;text-wrap:balance;margin:0}
+h1{font-size:clamp(46px,7vw,76px);line-height:.92}
+h2{font-size:clamp(38px,4.6vw,52px)}
+h3{font-size:28px}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+img{display:block;max-width:100%;height:auto;image-rendering:pixelated}
+button,.btn{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #e0246a;outline-offset:3px}
+
+.sun{background:var(--sun);color:var(--on-sun)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding:14px max(5vw,16px)}
+nav a{padding:10px 0;text-decoration:none;font-weight:500}
+nav a:hover{text-decoration:underline}
+nav .brand{font:400 30px/1 "Jersey 10",Rubik,sans-serif;margin-right:auto;display:flex;gap:10px;align-items:center}
+
+.hero{padding:clamp(16px,3vw,40px) max(5vw,16px) clamp(48px,6vw,80px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,clamp(300px,42vw,420px));gap:clamp(24px,6vw,96px);align-items:center}
+.hero p{font-size:19px;margin-top:20px;max-width:46ch}
+.act{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-block:28px 5px}
+.btn{display:inline-flex;text-decoration:none;align-items:center;gap:12px;min-height:56px;padding:10px 24px;border:0;border-radius:14px;background:var(--btn);color:var(--on-btn);font-weight:600;font-size:18px;box-shadow:0 5px 0 #e0246a}
+.btn:hover{translate:0 2px;box-shadow:0 3px 0 #e0246a}.btn:active{translate:0 5px;box-shadow:none}
+.hero .warn{font-size:16px;font-weight:500;margin-top:24px}
+
+.dev{max-width:420px;width:100%;margin-inline:auto}
+.gb{position:relative;container-type:inline-size;aspect-ratio:420/704;--a:#1fb3b3;--b:#0a7b84;--hi:#8ce9e3;--lo:#06525a}
+.gb[data-shell="1"]{--a:#e8497f;--b:#b51650;--hi:#ffa9c4;--lo:#7c0a35}
+.gb[data-shell="2"]{--a:#8a6be0;--b:#5a3bb0;--hi:#c9b8ff;--lo:#38207a}
+.gb[data-shell="3"]{--a:#a4cf3f;--b:#6c9a1b;--hi:#e0f5a0;--lo:#456807}
+.gb[data-shell="4"]{--a:#f3f0ea;--b:#cfc9c0;--hi:#ffffff;--lo:#948d84}
+.gb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gb stop{transition:stop-color .25s}
+.gb:focus-visible{outline-offset:10px;border-radius:40px}.gb.by-hand{outline:0}
+.gb img,.gb canvas{position:absolute;left:11.905%;top:8.807%;width:76.19%;aspect-ratio:10/9;background:#fffaf6;image-rendering:pixelated}
+.gb canvas{display:none}.gb.on canvas{display:block}.gb.on img{display:none}
+.gb,.gb *{user-select:none;-webkit-user-select:none}.ctl{position:absolute;touch-action:none}
+.gb button{position:absolute;border:0;background:none;padding:0;border-radius:12%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gb button:focus-visible{outline-color:#fff;box-shadow:0 0 0 6px #1c1826}
+#pad{left:8.3%;top:60.6%;width:33%;height:19.7%}
+#pad button{width:36%;height:36%}#pu{left:32%;top:0}#pd{left:32%;bottom:0}#pl{left:0;top:32%}#pr{right:0;top:32%}
+#kb,#ka{width:17%;height:10.2%;border-radius:50%}#kb{left:59.7%;top:68.4%}#ka{left:75.4%;top:64%}
+#ks,#kp{top:81%;height:9.5%;width:16.5%}#ks{left:33%}#kp{left:49.8%}
+.pad{transform-box:fill-box;transform-origin:center;transition:transform .05s}
+.ka,.kb,.ks,.kp{transition:transform .05s}.ka.dn,.kb.dn{transform:translateY(5px)}.ks.dn,.kp.dn{transform:translateY(3px)}
+.led{opacity:.25}.gb.on .led{opacity:1}
+.dev p{margin:14px auto 0;max-width:38ch;text-align:center;font-size:16px;line-height:1.4;min-height:2.8em;font-weight:500}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.tools button{min-height:44px;padding:6px 14px;border:2px solid currentColor;border-radius:12px;background:none;font-size:15px;font-weight:500}
+.tools span{display:flex}.tools .dot{width:34px;padding:0;border:0;display:grid;place-items:center}
+.dot::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--c);border:2px solid #1c1826}.dot[aria-pressed=true]::before{outline:2px solid currentColor;outline-offset:2px}
+
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin:36px 0 0;padding:0;list-style:none}
+.steps img,.shot{width:100%;border:3px solid var(--line);border-radius:10px;background:#fffbf5}
+.steps h3{margin:16px 0 6px}
+.steps p{font-size:16px;color:var(--soft)}
+.note{margin-top:30px;color:var(--soft)}
+
+.teal{background:var(--teal);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);align-items:start}
+.bar{display:flex;gap:4px;margin:34px 0 0}
+.bar div{height:76px;border-radius:6px;background:#ffc931}
+.bar .q{background:#ff8fb4}.bar .h{background:#8fe3df}
+.lab{display:flex;justify-content:space-between;gap:16px;margin-top:12px;font-size:16px}
+.lab b{display:block;font:400 34px/1 "Jersey 10",sans-serif}
+.lab span:nth-child(2){text-align:center}.lab span:nth-child(3){text-align:right}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:44px}
+.facts .big{font-size:46px;color:#ffc931;margin-bottom:8px}
+.facts p{font-size:16px}
+
+.night{background:#07061a;color:#f1eefb}
+.night .lead{margin-top:16px;color:#c9c4dd}
+.night .two{margin-top:36px}
+.night .shot{border-color:#3d3a5c}
+.night h3{margin:20px 0 8px}
+.night p{color:#c9c4dd}
+.play{margin-top:16px;min-height:46px;padding:8px 18px;border:2px solid #6be4f0;border-radius:12px;background:none;color:#f1eefb;font-weight:500}
+.play:hover{background:#6be4f0;color:#07061a}
+
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px clamp(28px,5vw,72px);margin-top:34px}
+.limits h3{margin-bottom:6px}.limits p{color:var(--soft)}
+
+.get{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(28px,6vw,88px);align-items:center}
+.cart{display:block;width:100%;max-width:340px;height:auto;margin-inline:auto;overflow:visible}
+.get ul{margin:26px 0 0;padding-left:20px}.get li{margin-top:8px;max-width:62ch}
+.sha{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:20px;font-size:14px}
+.sha code{font:13px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;flex:1 1 260px}
+.sha button{min-height:44px;padding:8px 16px;border:2px solid currentColor;border-radius:10px;background:none}
+footer{padding:30px max(5vw,16px);font-size:15px;color:var(--soft)}
+footer p{max-width:none}footer p+p{margin-top:6px}
+
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.hero .in,.two,.limits,.get{grid-template-columns:minmax(0,1fr)}nav{column-gap:18px}nav .brand{flex-basis:100%}nav a:not(.brand){font-size:15px}.hero .in{gap:44px}.facts{gap:18px}.facts .big{font-size:36px}.facts p{font-size:15px}}
+@media(max-width:440px){.steps{gap:24px 16px}.facts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover,.btn:active{translate:none}}
+</style>
+</head>
+<body>
+<header class="sun">
+<nav aria-label="Page">
+<a class="brand" href="#top" id="top"><svg width="22" height="32" viewBox="0 0 11 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 0h1v1H5zM4 1h3v1H4zM4 2h3v1H4zM0 3h11v1H0zM1 4h4v1H1zM6 4h4v1H6zM2 5h2v1H2zM7 5h2v1H7zM2 6h3v1H2zM6 6h3v1H6zM1 7h9v1H1zM1 8h3v1H1zM5 8h1v1H5zM7 8h3v1H7zM1 9h1v1H1zM4 9h3v1H4zM9 9h1v1H9zM4 10h3v1H4zM4 11h3v1H4zM4 12h5v1H4zM4 13h3v1H4zM4 14h5v1H4zM4 15h5v1H4z"/></svg>Star Key</a>
+<a href="#how">How it works</a><a href="#games">Games</a><a href="#limits">Limits</a><a href="#download">Download</a>
+</nav>
+<div class="hero"><div class="in">
+<div>
+<h1>A wallet that signs on a Game Boy Color</h1>
+<p>Type a payment with the D-pad. The console signs it on its own 8-bit chip, with the same kind of signature the Stellar network uses, and shows the result as a QR code.</p>
+<div class="act"><a class="btn" href="star-key.gbc" download>Download the ROM</a><a href="#how">See how it works</a></div>
+<p class="warn">A research prototype with a public test key. Never send it real money.</p>
+</div>
+<div class="dev">
+<div class="gb" id="gb" tabindex="0" role="group" aria-label="Handheld that runs the ROM. Arrow keys move, X is A, Z is B, Enter is Start, S is Select.">
+<svg viewBox="0 0 420 704" aria-hidden="true">
+<defs>
+<linearGradient id="gs" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--b)"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34303f"/><stop offset=".5" stop-color="#17151d"/></linearGradient>
+<linearGradient id="gk" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#4b4659"/><stop offset="1" stop-color="#211e29"/></linearGradient>
+<radialGradient id="gr" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#676178"/><stop offset=".5" stop-color="#36313f"/><stop offset="1" stop-color="#1d1a24"/></radialGradient>
+<radialGradient id="gd"><stop offset="0" stop-color="#ffb3a8"/><stop offset=".45" stop-color="#ff4b3e"/><stop offset="1" stop-color="#c81f1a"/></radialGradient>
+<path id="sh" d="M44 16H376Q404 16 405 45L410 566Q411 640 346 665Q210 705 74 665Q9 640 10 566L15 45Q16 16 44 16Z"/>
+<path id="ln" d="M44 38H376Q394 38 394 56V374Q394 394 375 398Q210 422 45 398Q26 394 26 374V56Q26 38 44 38Z"/>
+<clipPath id="cs"><use href="#sh"/></clipPath><clipPath id="cl"><use href="#ln"/></clipPath>
+</defs>
+<use href="#sh" x="14" y="16" fill="#000" opacity=".17"/>
+<path d="M70 18V6Q70 -4 80 -4H340Q350 -4 350 6V18Z" fill="#dcebf4" opacity=".8"/><path d="M92 18V8H328V18Z" fill="#17835f"/><path d="M70 18V6Q70 -4 80 -4H340Q350 -4 350 6V18" fill="none" stroke="#1f3646" stroke-opacity=".4" stroke-width="2"/><path d="M76 12V6Q76 1 82 1H338" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+<use href="#sh" fill="url(#gs)"/>
+<g clip-path="url(#cs)">
+<use href="#sh" fill="none" style="stroke:var(--lo)" stroke-width="16" x="-3" y="-4" opacity=".55"/>
+<use href="#sh" fill="none" style="stroke:var(--hi)" stroke-width="7" x="3" y="3" opacity=".75"/>
+<path d="M10 430Q210 462 410 430V704H10Z" style="fill:var(--lo)" opacity=".13"/>
+<path d="M150 16H270L262 27Q260 30 256 30H164Q160 30 158 27Z" style="fill:var(--lo)" opacity=".7"/>
+<rect x="180" y="17" width="60" height="8" rx="4" fill="#2a0d18"/>
+</g>
+<use href="#ln" y="3" style="fill:var(--hi)" opacity=".6"/><use href="#ln" fill="url(#gl)"/>
+<g clip-path="url(#cl)"><path d="M250 30H330L130 430H50Z" fill="#fff" opacity=".045"/><path d="M350 30H372L172 430H150Z" fill="#fff" opacity=".045"/></g>
+<rect x="46" y="58" width="328" height="296" rx="4" fill="#08070b"/>
+<circle cx="36" cy="150" r="5" fill="#4a1512"/><g class="led"><circle cx="36" cy="150" r="9" fill="#ff4b3e" opacity=".25"/><circle cx="36" cy="150" r="4.5" fill="url(#gd)"/></g>
+<text x="210" y="388" text-anchor="middle" fill="#e9e5f2" font-family="'Jersey 10',sans-serif" font-size="30" letter-spacing="1.5">Star Key</text>
+
+<circle cx="104" cy="496" r="69" style="fill:var(--lo)" opacity=".42"/><circle cx="105" cy="498" r="66" style="fill:var(--b)"/><path d="M42 516A66 66 0 0 0 168 516" fill="none" style="stroke:var(--hi)" stroke-width="2.5" opacity=".55"/>
+<g class="pad">
+<path id="px" d="M91 440H117Q124 440 124 447V476H153Q160 476 160 483V509Q160 516 153 516H124V545Q124 552 117 552H91Q84 552 84 545V516H55Q48 516 48 509V483Q48 476 55 476H84V447Q84 440 91 440Z" fill="#0f0d14" transform="translate(0 6)"/>
+<path d="M91 440H117Q124 440 124 447V476H153Q160 476 160 483V509Q160 516 153 516H124V545Q124 552 117 552H91Q84 552 84 545V516H55Q48 516 48 509V483Q48 476 55 476H84V447Q84 440 91 440Z" fill="url(#gk)"/>
+<path d="M86 474V448Q86 442 92 442H117M50 508V484Q50 478 56 478H84" fill="none" stroke="#8a839c" stroke-width="2" opacity=".8"/>
+<circle cx="104" cy="496" r="13" fill="#1b1822"/><path d="M93 503A13 13 0 0 0 115 503" fill="none" stroke="#6d667e" stroke-width="1.6"/>
+<path d="M104 448l7 11H97zM104 544l7-11H97zM56 496l11-7v14zM152 496l-11-7v14z" fill="#b8b1c9"/>
+</g>
+
+<g transform="rotate(-25 318 504)"><rect x="244" y="464" width="148" height="80" rx="40" style="fill:var(--lo)" opacity=".42"/><rect x="246" y="467" width="145" height="76" rx="38" style="fill:var(--b)"/><path d="M262 534Q270 542 284 542H352Q368 542 378 532" fill="none" style="stroke:var(--hi)" stroke-width="2.5" opacity=".55"/></g>
+<g fill="#0f0d14"><circle cx="286" cy="525" r="30"/><circle cx="352" cy="494" r="30"/></g>
+<g font-family="'Jersey 10',sans-serif" font-size="34" text-anchor="middle">
+<g class="kb"><circle cx="286" cy="519" r="30" fill="url(#gr)"/><path d="M262 508A27 27 0 0 1 292 493" fill="none" stroke="#a69fb8" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><text x="287" y="530" fill="#f2eefa">B</text></g>
+<g class="ka"><circle cx="352" cy="488" r="30" fill="url(#gr)"/><path d="M328 477A27 27 0 0 1 358 462" fill="none" stroke="#a69fb8" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><text x="353" y="499" fill="#f2eefa">A</text></g>
+</g>
+
+<g fill="#0f0d14"><rect x="150" y="597" width="48" height="16" rx="8"/><rect x="221" y="597" width="48" height="16" rx="8"/></g>
+<g class="ks"><rect x="150" y="592" width="48" height="16" rx="8" fill="url(#gk)"/><path d="M158 595H190" stroke="#8a839c" stroke-width="1.6" stroke-linecap="round"/></g>
+<g class="kp"><rect x="221" y="592" width="48" height="16" rx="8" fill="url(#gk)"/><path d="M229 595H261" stroke="#8a839c" stroke-width="1.6" stroke-linecap="round"/></g>
+<g id="lbl" font-family="Rubik,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#fff"><text x="174" y="632">Select</text><text x="245" y="632">Start</text></g>
+<g id="spk"></g>
+</svg>
+<img id="scr" width="160" height="144" src="img/creator.png" alt="">
+<canvas id="lcd" width="160" height="144" role="img" aria-label="The running ROM's screen"></canvas>
+<div class="ctl" id="pad"><button id="pu" tabindex="-1" aria-label="Up"></button><button id="pd" tabindex="-1" aria-label="Down"></button><button id="pl" tabindex="-1" aria-label="Left"></button><button id="pr" tabindex="-1" aria-label="Right"></button></div>
+<button class="ctl" id="kb" tabindex="-1" aria-label="B"></button><button class="ctl" id="ka" tabindex="-1" aria-label="A"></button>
+<button class="ctl" id="ks" tabindex="-1" aria-label="Select"></button><button class="ctl" id="kp" tabindex="-1" aria-label="Start"></button>
+</div>
+<p id="cap" role="status"></p>
+<div class="tools"><button id="hold">Pause</button><button id="snd" aria-pressed="false">Sound: off</button><span id="dots" role="group" aria-label="Shell colour"></span></div>
+</div>
+</div></div>
+</header>
+<main>
+<section class="band" id="how"><div class="in">
+<h2>From a name to a signature</h2>
+<ol class="steps">
+<li><img src="img/keyboard.png" width="160" height="144" alt="Send screen with an on-screen keyboard and alice.my typed in"><h3>Type it</h3><p>Pick a name and an amount on the on-screen keyboard.</p></li>
+<li><img src="img/review.png" width="160" height="144" alt="Review screen: to alice.my, your own contact, 20.5 XLM"><h3>Check it</h3><p>The console spells the payment back before you agree to it.</p></li>
+<li><img src="img/signing.png" width="160" height="144" alt="Signing screen with a progress bar"><h3>Sign it</h3><p>Press A. The key and the maths stay on the console.</p></li>
+<li><img src="img/qr.png" width="160" height="144" alt="QR code titled Signed intent"><h3>Show it</h3><p>The signed payment comes out as a QR code.</p></li>
+</ol>
+<p class="note">A separate program on a computer reads the code and checks the signature with two independent libraries, OpenSSL and the Stellar SDK. Nothing is sent to the network, so no money moves.</p>
+</div></section>
+
+<section class="band teal"><div class="in">
+<h2>Nine seconds after you press A</h2>
+<div class="bar" aria-hidden="true"><div class="h" style="flex:.79"></div><div style="flex:7.5"></div><div class="q" style="flex:.83"></div></div>
+<div class="lab"><span><b>0.8 s</b>hash the payment</span><span><b>7.5 s</b>sign it</span><span><b>0.8 s</b>make the QR</span></div>
+<div class="facts">
+<div><div class="big">8 bits</div><p>at a time, at about 8 MHz. Each signature works with numbers 255 bits long.</p></div>
+<div><div class="big">570 KB</div><p>of the cartridge is tables worked out in advance, which is what makes it this fast.</p></div>
+<div><div class="big">6.3 s</div><p>to work out the public address from the secret key.</p></div>
+</div>
+<p class="note" style="color:#d5f0ef">Timed by the ROM's own clock in two emulators, which agree. It has not run on a real console yet.</p>
+</div></section>
+
+<section class="band night" id="games"><div class="in">
+<h2>Two games on the same cartridge</h2>
+<p class="lead">They record exactly when you press each button. The question behind them: could playing a game one day make a secret key nobody can guess? For now they only measure, and no key is made from your play. Both run on the <a href="#gb">handheld above</a>, under Play.</p>
+<div class="two">
+<div><img class="shot" id="cart" src="img/cartridge.png" width="160" height="144" alt="The cartridge: a small ship in the middle of a rippling tunnel of coloured rings"><h3>The cartridge</h3><p>A shooter inside a haunted cartridge. The tunnel ripples and changes colour, the rules shift, and now and then it whispers.</p><button class="play" id="film" aria-pressed="false">Play it (moving colours)</button></div>
+<div><img class="shot" src="img/jam.png" width="160" height="144" alt="Jam: coloured notes scrolling in five lanes, one per button"><h3>Jam</h3><p>A music toy. Every button is a note over a backing beat, and you score for phrases you haven't played before.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+<h2>What it can't do yet</h2>
+<div class="limits">
+<div><h3>Hold your money</h3><p>The only key inside is a published test key. Anyone can sign with it, so anything sent to its address can be taken.</p></div>
+<div><h3>Make a secret key</h3><p>A safe key needs real randomness. Whether button presses give enough of it is still an open question.</p></div>
+<div><h3>Promise it runs on hardware</h3><p>Every test so far ran in an emulator. The first try on a real handheld is still to come.</p></div>
+<div><h3>Keep secrets from a probe</h3><p>Someone with lab gear clipped to the cartridge could read the key while this version signs. A slower version that fixes this takes 20.7 seconds a signature.</p></div>
+</div>
+</div></section>
+
+<section class="band sun" id="download"><div class="in get">
+<svg class="cart" viewBox="0 0 320 372" role="img" aria-label="A clear plastic cartridge: its circuit board, chips, battery and gold contacts show through around the label">
+<defs>
+<path id="c-co" d="M32 8H288Q306 8 306 26V330Q306 348 288 348H32Q14 348 14 330V26Q14 8 32 8Z"/>
+<mask id="c-cm" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="380"><path fill="#fff" d="M0 0H340V380H0z"/><use href="#c-co" fill="#000"/></mask><clipPath id="c-cc"><use href="#c-co"/></clipPath><clipPath id="c-clb"><rect x="44" y="62" width="232" height="160" rx="12"/></clipPath>
+<linearGradient id="c-pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#e8f6ff" stop-opacity=".3"/><stop offset="1" stop-color="#b9d3e6" stop-opacity=".46"/></linearGradient>
+<linearGradient id="c-pb" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#23a077"/><stop offset="1" stop-color="#0d6249"/></linearGradient>
+<linearGradient id="c-au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe79a"/><stop offset="1" stop-color="#d79a1e"/></linearGradient>
+<linearGradient id="c-ba" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfbfd"/><stop offset=".5" stop-color="#b9bdc8"/><stop offset="1" stop-color="#82879a"/></linearGradient>
+<linearGradient id="c-gz" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+</defs>
+<g mask="url(#c-cm)"><use href="#c-co" x="12" y="14" fill="#000" opacity=".2"/></g>
+<use href="#c-co" fill="url(#c-pl)"/>
+<g clip-path="url(#c-cc)">
+<path d="M34 54H286V308H274V338H46V308H34Z" fill="#073c2d" opacity=".35" transform="translate(4 5)"/>
+<path d="M34 54H286V308H274V338H46V308H34Z" fill="url(#c-pb)"/>
+<g fill="none" stroke="#5fd3a6" stroke-width="1.6" opacity=".6"><path d="M39 60V300M280 60V300M60 308V292H52V232M72 308V296M84 308V296M96 308V296M108 308V296M140 308V290M152 308V290M164 308V290M176 308V290M204 308V298H262V286M124 262H136M124 270H136M124 278H136M184 244H192V236"/></g>
+<g id="pins" fill="url(#c-au)"></g>
+<g fill="#d7dbe4" id="legs"></g>
+<rect x="66" y="238" width="56" height="54" rx="3" fill="#1d1b22"/><rect x="138" y="242" width="44" height="46" rx="3" fill="#1d1b22"/>
+<g fill="#b9b4c6" font-family="ui-monospace,Menlo,monospace" font-size="10"><text x="75" y="262">MBC5</text><text x="75" y="275">1 MB</text><text x="145" y="262">SRAM</text><text x="145" y="275">8 KB</text></g>
+<circle cx="72" cy="244" r="2" fill="#5a5566"/><circle cx="144" cy="248" r="2" fill="#5a5566"/>
+<circle cx="234" cy="252" r="41" fill="#073c2d" opacity=".5"/><circle cx="232" cy="248" r="40" fill="url(#c-ba)"/><circle cx="232" cy="248" r="33" fill="none" stroke="#7d8294" stroke-width="1.4"/><text x="232" y="262" text-anchor="middle" fill="#4b4f60" font-family="Rubik,sans-serif" font-weight="600" font-size="13">+ 3 V</text>
+<path d="M190 264L210 258V268L190 274Z" fill="#e3e6ee"/>
+<g><rect x="194" y="292" width="14" height="8" rx="1.5" fill="#c99a5b"/><rect x="191" y="292" width="4" height="8" fill="#e3e6ee"/><rect x="207" y="292" width="4" height="8" fill="#e3e6ee"/><rect x="52" y="296" width="5" height="9" rx="1" fill="#c99a5b"/></g>
+</g>
+<g clip-path="url(#c-cc)"><use href="#c-co" fill="url(#c-gz)"/>
+<g stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"><path d="M34 22H104M34 31H104M34 40H104M216 22H286M216 31H286M216 40H286"/></g>
+<g stroke="#2b3b4a" stroke-width="1.4" stroke-linecap="round" opacity=".28"><path d="M34 24.4H104M34 33.4H104M34 42.4H104M216 24.4H286M216 33.4H286M216 42.4H286"/></g>
+<rect x="114" y="18" width="92" height="27" rx="13.5" fill="#fff" opacity=".3"/><rect x="114" y="18" width="92" height="27" rx="13.5" fill="none" stroke="#2b3b4a" stroke-opacity=".3" stroke-width="1.5"/><path d="M118 25Q122 19.5 130 19.5H190" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+<text x="160" y="38" text-anchor="middle" font-family="'Jersey 10',sans-serif" font-size="18" letter-spacing=".8" fill="#1c2833" opacity=".62">Star Key</text></g>
+<rect x="42" y="61" width="236" height="165" rx="14" fill="#10202c" opacity=".35"/>
+<g clip-path="url(#c-clb)"><rect x="44" y="62" width="232" height="160" fill="#0a0726"/><g id="rings" fill="none" stroke-width="2.6"></g>
+<circle cx="160" cy="142" r="43" fill="#0a0726"/><circle cx="160" cy="142" r="43" fill="none" stroke="#fff4cf" stroke-width="2.5"/>
+<g transform="translate(137.5 107) scale(4.1)" shape-rendering="crispEdges"><path fill="#7a4a06" d="M5 0h1v1H5zM4 1h3v1H4zM4 2h3v1H4zM0 3h11v1H0zM1 4h4v1H1zM6 4h4v1H6zM2 5h2v1H2zM7 5h2v1H7zM2 6h3v1H2zM6 6h3v1H6zM1 7h9v1H1zM1 8h3v1H1zM5 8h1v1H5zM7 8h3v1H7zM1 9h1v1H1zM4 9h3v1H4zM9 9h1v1H9zM4 10h3v1H4zM4 11h3v1H4zM4 12h5v1H4zM4 13h3v1H4zM4 14h5v1H4zM4 15h5v1H4z" transform="translate(.5 .5)"/><path fill="#ffc931" d="M5 0h1v1H5zM4 1h3v1H4zM4 2h3v1H4zM0 3h11v1H0zM1 4h4v1H1zM6 4h4v1H6zM2 5h2v1H2zM7 5h2v1H7zM2 6h3v1H2zM6 6h3v1H6zM1 7h9v1H1zM1 8h3v1H1zM5 8h1v1H5zM7 8h3v1H7zM1 9h1v1H1zM4 9h3v1H4zM9 9h1v1H9zM4 10h3v1H4zM4 11h3v1H4zM4 12h5v1H4zM4 13h3v1H4zM4 14h5v1H4zM4 15h5v1H4z"/></g>
+<path d="M44 62H164L84 222H44Z" fill="#fff" opacity=".09"/><path d="M186 62H206L126 222H106Z" fill="#fff" opacity=".08"/></g>
+<rect x="45" y="63" width="230" height="158" rx="11" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+<g clip-path="url(#c-cc)"><path d="M246 0H286L150 372H110Z" fill="#fff" opacity=".13"/><path d="M302 0H314L178 372H166Z" fill="#fff" opacity=".13"/>
+<path d="M152 294H168L160 303Z" fill="#fff" opacity=".75"/></g>
+<use href="#c-co" fill="none" stroke="#1f3646" stroke-opacity=".4" stroke-width="2.5"/>
+<path d="M21 330V28Q21 15 34 15H286" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".95"/><path d="M299 44V328Q299 341 286 341H52" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+</svg>
+<div>
+<h2>Get the ROM</h2>
+<p style="margin-top:14px">Version 0.2.0, one 1 MB <b>.gbc</b> file. The <a href="https://github.com/alexanderkoh/star-key">source code</a> is on GitHub.</p>
+<div class="act"><a class="btn" href="star-key.gbc" download>Download the ROM</a></div>
+<ul>
+<li><b>Right here:</b> the handheld at the top of this page runs this same file.</li>
+<li><b>On a computer or phone:</b> open the .gbc file in an emulator that plays Game Boy Color games. It was tested in mGBA and SameBoy.</li>
+<li><b>On a console (untested):</b> a flash cartridge with the MBC5 chip, 1 MB of ROM and 8 KB of save memory. It needs a Game Boy Color or something that behaves like one.</li>
+<li><b>First steps:</b> press START, build your character, then choose Send.</li>
+<li><b>Sensitive to moving colours?</b> The cartridge game asks first and has a calm mode.</li>
+</ul>
+<div class="sha"><code id="sha">963875a9872fe2bc0830414b596e43287e38a434dbbfad0207cac0ffe61c134c</code><button id="copy">Copy SHA-256</button></div>
+</div>
+</div></section>
+</main>
+<footer><div class="in"><p>By Bastian's Creative Studio. Free software under the GPL, version 3 or later: <a href="https://github.com/alexanderkoh/star-key">source on GitHub</a>.</p><p>An independent project, not connected to Nintendo or the Stellar Development Foundation. Game Boy Color is a trademark of Nintendo.</p></div></footer>
+<script src="gbc.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+
+/* The handheld: a recording until a button is pressed, then the ROM itself */
+const gb = $("#gb"), lcd = $("#lcd").getContext("2d"), still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const pict = new ImageData(160, 144), touch = matchMedia("(pointer:coarse)").matches;
+let g = null, busy = false, held = still, seen = true, down = 0, count = 0, last = 0, owe = 0, loop = 0;
+const since = Array(8).fill(-9), FRAME = 1000 / 59.7275;
+const say = t => $("#cap").textContent = t;
+const face = () => {
+  $("#hold").textContent = g ? (held ? "Resume" : "Pause") : held ? "Play the recording" : "Pause";
+  if (!g) { $("#scr").src = held ? "img/creator.png" : "img/run.webp"; $("#scr").alt = "A recorded run: a character, a payment and its signature"; }
+};
+const turn = now => {
+  loop = 0;
+  if (!g || held || !seen || document.hidden) return;
+  owe = Math.min(owe + now - last, 100); last = now;
+  let drew = false;
+  while (owe >= FRAME) {
+    owe -= FRAME; count++;
+    let k = down;   /* a quick tap still lasts three frames */
+    since.forEach((f, i) => { if (count - f < 4) k |= 1 << i; });
+    g.keys = k; g.frame(); drew = true; play();
+  }
+  if (drew) { pict.data.set(new Uint8ClampedArray(g.pixels.buffer)); lcd.putImageData(pict, 0, 0); }
+  loop = requestAnimationFrame(turn);
+};
+const go = () => { if (!loop && g && !held && seen && !document.hidden) { last = performance.now(); loop = requestAnimationFrame(turn); } };
+const power = async () => {
+  if (g || busy) return;
+  busy = true; say("Starting…");
+  try {
+    const bytes = await rom();
+    g = GBC(bytes); g.loud = !!audio; held = false; gb.classList.add("on");
+    say(touch ? "This is the real ROM. Press Start, then follow the screen." : "This is the real ROM. Arrow keys move, X is A, Z is B, Enter is Start, S is Select.");
+  } catch { say("The ROM didn't load. Press a button to try again."); }
+  busy = false; face(); go();
+};
+const keys = (mask, on) => {   /* the buttons in `mask` go down or up */
+  if (on && !g) { power(); return; }
+  for (let i = 0; i < 8; i++) if (mask >> i & 1 && on && !(down >> i & 1)) since[i] = count;
+  down = on ? down | mask : down & ~mask; look();
+};
+const look = () => {
+  const x = (down & 1) - (down >> 1 & 1), y = (down >> 3 & 1) - (down >> 2 & 1);
+  $(".pad").style.transform = x || y ? `perspective(300px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)` : "";
+  [["ka", 16], ["kb", 32], ["ks", 64], ["kp", 128]].forEach(([c, b]) => $("svg ." + c).classList.toggle("dn", !!(down & b)));
+};
+const tap = mask => { keys(mask, true); setTimeout(() => keys(mask, false), 90); };
+const hold = () => { gb.classList.add("by-hand"); gb.focus({preventScroll: true}); };   /* keys work after a press, without the ring */
+for (const [id, mask] of [["ka", 16], ["kb", 32], ["ks", 64], ["kp", 128]]) {
+  const b = $("#" + id);
+  b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); hold(); keys(mask, true); };
+  b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => keys(mask, false);
+  b.onclick = e => { if (!e.detail) tap(mask); };   /* screen readers */
+}
+const pad = $("#pad"), way = e => {
+  const r = pad.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  if (Math.hypot(x, y) < .09) return 0;
+  return (Math.abs(x) * 1.7 > Math.abs(y) ? (x > 0 ? 1 : 2) : 0) | (Math.abs(y) * 1.7 > Math.abs(x) ? (y > 0 ? 8 : 4) : 0);
+};
+const steer = m => { keys(15 & ~m, false); if (m) keys(m, true); };
+pad.onpointerdown = e => { e.preventDefault(); pad.setPointerCapture(e.pointerId); hold(); steer(way(e)); };
+pad.onpointermove = e => { if (pad.hasPointerCapture(e.pointerId)) steer(way(e)); };
+pad.onpointerup = pad.onpointercancel = pad.onlostpointercapture = () => keys(15, false);
+[["pr", 1], ["pl", 2], ["pu", 4], ["pd", 8]].forEach(([id, m]) => $("#" + id).onclick = e => { if (!e.detail) tap(m); });
+gb.oncontextmenu = e => e.preventDefault();
+const MAP = {ArrowRight: 1, ArrowLeft: 2, ArrowUp: 4, ArrowDown: 8, KeyX: 16, KeyZ: 32, KeyS: 64, Enter: 128};
+gb.onkeydown = gb.onkeyup = e => {
+  const m = MAP[e.code]; if (!m || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); if (!e.repeat) keys(m, e.type === "keydown");
+};
+gb.onblur = () => { gb.classList.remove("by-hand"); keys(255, false); };
+$("#hold").onclick = () => { held = !held; face(); go(); };
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(gb);
+document.addEventListener("visibilitychange", go);
+
+/* Sound: off until asked for */
+let audio = null, out = null, when = 0;
+const play = () => {
+  if (!audio) return;
+  const d = g.sound(); if (!d.length || when - audio.currentTime > .25) return;
+  const b = audio.createBuffer(1, d.length, 32768), n = audio.createBufferSource();
+  b.copyToChannel(d, 0); n.buffer = b; n.connect(out);
+  if (when < audio.currentTime + .01) when = audio.currentTime + .06;
+  n.start(when); when += b.duration;
+};
+$("#snd").onclick = async e => {
+  if (audio) { audio.close(); audio = null; }
+  else {
+    try { audio = new AudioContext({sampleRate: 32768}); } catch { audio = new AudioContext(); }
+    out = audio.createBiquadFilter(); out.type = "highpass"; out.frequency.value = 25;
+    const vol = audio.createGain(); vol.gain.value = .5; out.connect(vol).connect(audio.destination); when = 0; audio.resume();
+  }
+  if (g) { g.sound(); g.loud = !!audio; }
+  e.target.textContent = "Sound: " + (audio ? "on" : "off"); e.target.setAttribute("aria-pressed", !!audio);
+  if (audio && !g) power();
+};
+
+$("#dots").innerHTML = [["Teal", "#14999c"], ["Berry", "#d63069"], ["Grape", "#7352c8"], ["Kiwi", "#88b52d"], ["Pearl", "#eae6de"]].map(([n, c], i) =>
+  `<button class="dot" aria-label="${n}" aria-pressed="${!i}" style="--c:${c}"></button>`).join("");
+document.querySelectorAll(".dot").forEach((b, i, all) => b.onclick = () => {
+  gb.dataset.shell = i; $("#lbl").setAttribute("fill", i > 2 ? "#1c1826" : "#fff");
+  all.forEach(o => o.setAttribute("aria-pressed", o === b));
+});
+/* The cartridge: rings like the game's tunnel, the contacts, the chips' legs */
+$("#rings").innerHTML = Array.from({length: 9}, (_, i) => {
+  const r = 54 + i * 15;
+  return `<path stroke="hsl(${i * 47 + 185} 85% ${62 - i * 2}%)" d="M${Array.from({length: 8}, (_, k) => [160 + r * Math.cos((k + .5) * Math.PI / 4), 142 + r * Math.sin((k + .5) * Math.PI / 4)].map(v => v.toFixed(1))).join("L")}Z"/>`;
+}).join("");
+$("#pins").innerHTML = Array.from({length: 22}, (_, i) => `<rect x="${51 + i * 10}" y="310" width="7" height="26" rx="1.5"/>`).join("");
+$("#legs").innerHTML = [[66, 238, 56, 6], [138, 242, 44, 5]].flatMap(([x, y, w, n]) => Array.from({length: n}, (_, i) =>
+  `<rect x="${x - 5}" y="${y + 6 + i * 8}" width="${w + 10}" height="3.5"/>`)).join("");
+$("#spk").innerHTML = [4, 5, 5, 4].flatMap((n, r) => Array.from({length: n}, (_, i) =>
+  [336 + (i - (n - 1) / 2) * 14 + r * 6, 597 + r * 14 - (i - (n - 1) / 2) * 6.5])).map(([x, y]) =>
+  `<circle cx="${x}" cy="${y + 1}" r="4.2" style="fill:var(--hi)" opacity=".6"/><circle cx="${x - .6}" cy="${y}" r="4.2" style="fill:var(--lo)"/>`).join("");
+
+$("#film").onclick = e => {
+  const on = e.target.getAttribute("aria-pressed") !== "true";
+  e.target.setAttribute("aria-pressed", on);
+  $("#cart").src = on ? "img/cartridge.webp" : "img/cartridge.png";
+  e.target.textContent = on ? "Stop" : "Play it (moving colours)";
+};
+
+face(); say("A recording. Press any button to play the real ROM.");
+
+/* The ROM, checked against the SHA-256 on the page */
+const HASH = $("#sha").textContent;
+let kept = null;
+const rom = () => kept ??= (async () => {
+  const r = await fetch("star-key.gbc");
+  if (!r.ok) throw new Error("fetch");
+  const d = await r.arrayBuffer();
+  if (crypto.subtle) {
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", d))].map(b => b.toString(16).padStart(2, "0")).join("");
+    if (h !== HASH) throw new Error("hash");
+  }
+  return new Uint8Array(d);
+})().catch(e => { kept = null; throw e; });
+$("#copy").onclick = async e => {
+  try { await navigator.clipboard.writeText(HASH); e.target.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("#sha")); e.target.textContent = "Selected: copy it"; }
+};
+}
+</script>
+</body>
+</html>
