@@ -14,9 +14,11 @@ A Game Boy Color ROM that signs a Stellar payment on the console itself. You typ
 
 ## Try it
 
+**[Play it in your browser](https://alexanderkoh.github.io/star-key/).** The page runs the real ROM in its own emulator (`site/gbc.js`).
+
 [`site/star-key.gbc`](site/star-key.gbc) is the ROM. Open it in an emulator that plays Game Boy Color games; it was tested in mGBA and SameBoy.
 
-`site/` is also a small web page that runs the ROM in the browser, with its own emulator (`site/gbc.js`). Any web server will do:
+To run the page yourself, any web server will do:
 
 ```bash
 python3 -m http.server -d site

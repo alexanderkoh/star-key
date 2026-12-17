@@ -25,7 +25,7 @@
 | `tools/emulator/` | A headless harness that drives the ROM by buttons and reads its screen |
 | `tools/verify/` | The independent verifier |
 | `tools/entropy/` | NIST SP 800-90B estimators for button timings |
-| `site/` | The web page, its emulator and a built ROM |
+| `site/` | The web page, its emulator and a built ROM. The live copy is the `gh-pages` branch: `git subtree push --prefix=site origin gh-pages` updates it. |
 
 ## ROM banks
 
