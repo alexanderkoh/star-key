@@ -39,6 +39,10 @@ Times come from the ROM's own timer, in emulation; both emulators agree. The pla
 
 That speed has a price: the fast build puts secret-dependent data on the cartridge bus. `make leakfree` builds a version that doesn't, as far as a full trace of two seed pairs can see, and takes 20.7 s a signature. [The report](docs/FEASIBILITY.md) has every measurement, how it was made, and what it doesn't cover.
 
+## Pay with it
+
+On the page, the signed payment can also be paid on Stellar's test network. With a QR on the handheld's screen, press Start: the account QR makes a wallet that opens with a passkey, and a signed payment is paid from it once a contract has checked the console's signature on chain. [Paying with a signed intent](docs/PAY.md) explains it; the code is in `contracts/` and `pay/`.
+
 ## Also on the cartridge
 
 - **Jam**, a music toy: one note a button over a backing beat.
@@ -83,6 +87,7 @@ node tools/verify/verify.mjs --qr 'SKEY:...'
 - [Feasibility report](docs/FEASIBILITY.md): what was measured, how, and the limits
 - [Architecture](docs/ARCHITECTURE.md): code layout, ROM banks, and the rules that keep it working
 - [Payment format](docs/INTENT_FORMAT.md): the bytes the console signs
+- [Paying with a signed intent](docs/PAY.md): the contracts and the wallet behind the page
 - [Hardware test](docs/HARDWARE_TEST.md): how to check it on a real console
 - [Dependencies](docs/DEPENDENCIES.md): where everything comes from, and its license
 

@@ -1,0 +1,8 @@
+{
+  "network": "testnet",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "gate": "CA2R4WPGH437NE4N5DGDN4HUFZYIY6TT6IVCDIWP7ZCQ5Y4O3ETS3EF5",
+  "native": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "walletWasm": "18d2b1c7c372189237f4d73f401da96d80c62d0c6b24b6b9ef9582c613782cba"
+}

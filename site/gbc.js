@@ -336,6 +336,7 @@ function GBC(rom) {
   function frame() { done = false; while (!done) run(); }
   self.loud = false;
   self.peek = peek;
+  self.sram = sram;   /* cartridge RAM: the page's wallet leaves the ROM a note there (docs/PAY.md) */
   return self;
 }
 if (typeof module !== "undefined") module.exports = GBC;
