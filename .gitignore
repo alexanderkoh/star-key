@@ -6,3 +6,7 @@ tools/.venv
 tools/emulator/cores
 tools/verify/node_modules
 *.sav
+contracts/target
+pay/node_modules
+.claude/
+tools/.gbdk

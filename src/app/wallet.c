@@ -46,6 +46,36 @@ static uint8_t wait_ab(uint8_t harness) {
 
 static void warn(uint8_t y, const char *a, const char *b);
 
+/* While a QR is up: as wait_ab, and shows what its reader says came of it
+ * (plat_msg_take). A note goes in the footer, under the code; a result takes
+ * the screen, the code with it, until A or B. */
+static char msg[MSG_MAX + 1];
+static void wait_qr(void) {
+    uint8_t k, kind;
+    char *body;
+    plat_msg_take(msg);   /* one left from an earlier screen is not about this code */
+    for (;;) {
+        wait_vbl_done();
+        if (mb.cmd) return;
+        k = ui_poll_key();
+        if (k & (J_A | J_B)) return;
+        kind = plat_msg_take(msg);
+        if (kind == MSG_NOTE) {
+            ui_line(17, "");
+            ui_text(1, 17, msg, UI_P_TEXT);
+        } else if (kind == MSG_RESULT) {
+            body = msg;
+            while (*body && *body != '\n') body++;
+            if (*body) *body++ = 0;
+            ui_frame(msg, "TEST");
+            ui_text(1, 3, body, UI_P_TEXT);
+            ui_footer(0, "Back", 0);
+            ui_show();
+            ui_sfx(UI_SFX_OK);
+        }
+    }
+}
+
 /* Derives the public key from the seed once per power-on (6.8 s at double
  * speed), before a full address is shown or anything is signed. The account
  * record's copy (wallet_set_pk) only spares Home that wait: if it differs
@@ -154,7 +184,7 @@ void wallet_account_screen(uint8_t harness) BANKED {
         ui_sfx(UI_SFX_OK);
         export_address_qr(addr);
         if (harness) return;
-        wait_ab(0);   /* the QR stays up until A or B */
+        wait_qr();   /* the QR stays up until A or B */
     }
 }
 
@@ -164,7 +194,7 @@ void wallet_receive_screen(void) BANKED {
         ensure_key(8);
     }
     export_address_qr(addr);
-    wait_ab(0);
+    wait_qr();
 }
 
 /* The amount as signed, its trailing zeros dropped: "20.5", "25". */
@@ -263,5 +293,5 @@ void wallet_intent_screen(uint8_t harness) BANKED {
     memcpy(mb.sig, sig, 64);
     memcpy(mb.hash, h, 32);
     export_intent_qr(enc, n, sig);
-    if (!harness) wait_ab(0);   /* the QR stays up until A or B */
+    if (!harness) wait_qr();   /* the QR stays up until A or B */
 }

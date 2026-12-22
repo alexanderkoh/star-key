@@ -67,6 +67,20 @@ uint8_t plat_record_load(plat_record_t *r);
 uint16_t plat_fletcher16(volatile const uint8_t *p, uint8_t n);
 void plat_record_save(const plat_record_t *r);
 
+/* A note from whoever reads the QR codes and acts on them (the page's wallet,
+ * docs/PAY.md), left in cartridge RAM at 0xA300, clear of the nonce, the
+ * games' record and the account record: "SKM", a kind, a length (at most
+ * MSG_MAX), then that many characters. The page's emulator writes it; a real
+ * cartridge has nobody to write it and never sees one. plat_msg_take copies
+ * the text to dst (MSG_MAX + 1 bytes of WRAM, NUL-ended), erases the note and
+ * returns its kind, or 0 when there is none. Text only: it is shown, never
+ * acted on. */
+#define MSG_ADDR   0xA300u
+#define MSG_MAX    108
+#define MSG_RESULT 1   /* a screen of its own: first line the title, '\n' between lines */
+#define MSG_NOTE   2   /* one line, in the footer under the code */
+uint8_t plat_msg_take(char *dst);
+
 /* Results mailbox in WRAM. The headless test harness finds it by its magic,
  * writes `cmd` to start a test and reads the results back. */
 #define MB_MAGIC "STARKEY1"

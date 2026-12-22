@@ -120,6 +120,28 @@ uint32_t plat_nonce_next(void) {
     return n;
 }
 
+uint8_t plat_msg_take(char *dst) {
+    volatile uint8_t *r = (volatile uint8_t *)MSG_ADDR;
+    uint8_t kind = 0, n, i, c;
+    ENABLE_RAM;
+    SWITCH_RAM(0);
+    if (r[0] == 'S' && r[1] == 'K' && r[2] == 'M') {
+        kind = r[3];
+        n = r[4];
+        if (n > MSG_MAX || (kind != MSG_RESULT && kind != MSG_NOTE)) kind = 0;
+        if (kind) {
+            for (i = 0; i < n; i++) {
+                c = r[5 + i];
+                dst[i] = (c == '\n' || (c >= 32 && c < 127)) ? c : '?';
+            }
+            dst[n] = 0;
+        }
+        r[0] = 0;   /* taken, or not a note */
+    }
+    DISABLE_RAM;
+    return kind;
+}
+
 /* The record, see gbc.h. Written payload first, checksum last: a power cut
  * in between leaves a checksum that fails, never a damaged nonce. */
 static const uint8_t rec_tag[5] = { 'G', 'B', 'C', 'R', 2 };
